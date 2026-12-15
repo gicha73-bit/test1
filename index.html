@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>행운 번호 연구소 | 로또 6/45</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101827;
+      --panel: rgba(24, 37, 57, .88);
+      --text: #f4f7fb;
+      --muted: #9daec3;
+      --accent: #a7f06b;
+      --accent-dark: #77c840;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      color: var(--text);
+      font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #243852 0%, var(--bg) 58%);
+    }
+    .app { width: min(100%, 620px); text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--accent); font-size: 12px; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase;
+    }
+    .spark { font-size: 16px; }
+    h1 { margin: 15px 0 9px; font-size: clamp(30px, 7vw, 46px); letter-spacing: -.055em; }
+    .intro { margin: 0 auto; max-width: 440px; color: var(--muted); line-height: 1.7; font-size: 15px; }
+    .card {
+      margin-top: 30px; padding: clamp(22px, 6vw, 38px);
+      border: 1px solid rgba(255,255,255,.1); border-radius: 24px;
+      background: var(--panel); box-shadow: 0 24px 70px rgba(0,0,0,.26);
+      backdrop-filter: blur(12px);
+    }
+    .card-label { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .balls { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(8px, 2.4vw, 14px); margin: 26px 0 30px; }
+    .ball {
+      width: clamp(43px, 12vw, 62px); aspect-ratio: 1; display: grid; place-items: center;
+      border-radius: 50%; color: #18202b; font-size: clamp(17px, 4.3vw, 23px); font-weight: 900;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), 0 7px 16px rgba(0,0,0,.22);
+      animation: pop .35s both;
+    }
+    .ball.gold { background: linear-gradient(145deg, #ffe28a, #f5aa24); }
+    .ball.blue { background: linear-gradient(145deg, #a9d7ff, #4b9cec); }
+    .ball.red { background: linear-gradient(145deg, #ffb0a5, #f06451); }
+    .ball.gray { background: linear-gradient(145deg, #eef2f6, #aab5c3); }
+    .ball.green { background: linear-gradient(145deg, #c4f38f, #7ecb43); }
+    @keyframes pop { from { opacity: 0; transform: translateY(9px) scale(.82); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    button {
+      width: 100%; border: 0; border-radius: 14px; padding: 17px 20px;
+      color: #16220f; background: var(--accent); font: inherit; font-size: 16px;
+      font-weight: 900; cursor: pointer; transition: transform .15s, background .15s, box-shadow .15s;
+      box-shadow: 0 8px 22px rgba(134, 219, 80, .2);
+    }
+    button:hover { background: #bcff83; transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+    button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .result-note { min-height: 21px; margin-top: 14px; color: var(--muted); font-size: 13px; }
+    .info {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px;
+    }
+    .info div { padding: 13px 8px; border-radius: 13px; background: rgba(255,255,255,.045); }
+    .info strong { display: block; color: var(--text); font-size: 14px; }
+    .info span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .footnote { margin: 20px 8px 0; color: #8291a5; font-size: 12px; line-height: 1.65; }
+    @media (max-width: 400px) { .info { grid-template-columns: 1fr; } .info div { padding: 10px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="eyebrow"><span class="spark" aria-hidden="true">✦</span> Lucky number studio</div>
+    <h1>오늘의 행운 번호</h1>
+    <p class="intro">버튼을 눌러 로또 6/45 번호 6개를 뽑아보세요.<br />행운은 가볍게, 재미로 즐겨주세요.</p>
+
+    <section class="card" aria-label="로또 추천 번호">
+      <div class="card-label">무작위 추천 조합</div>
+      <div class="balls" id="balls" aria-live="polite" aria-label="추천 번호"></div>
+      <button id="pickButton" type="button">번호 추천받기 <span aria-hidden="true">↗</span></button>
+      <div class="result-note" id="resultNote" aria-live="polite">버튼을 누르면 새 번호를 추천해드려요.</div>
+      <div class="info" aria-label="번호 생성 기준">
+        <div><strong>1부터 45까지</strong><span>로또 6/45 범위</span></div>
+        <div><strong>서로 다른 6개</strong><span>중복 없이 추첨</span></div>
+        <div><strong>매번 새 조합</strong><span>무작위로 생성</span></div>
+      </div>
+    </section>
+    <p class="footnote">이 번호는 무작위로 생성되며 당첨을 예측하거나 보장하지 않습니다.<br />건전한 오락으로 즐겨주세요.</p>
+  </main>
+  <script>
+    const balls = document.getElementById('balls');
+    const note = document.getElementById('resultNote');
+    const button = document.getElementById('pickButton');
+    let drawCount = 0;
+
+    function makeNumbers() {
+      // crypto.getRandomValues로 편향을 줄여 1~45 중 중복 없는 6개를 선택합니다.
+      const pool = Array.from({ length: 45 }, (_, index) => index + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const random = new Uint32Array(1);
+        crypto.getRandomValues(random);
+        const j = Math.floor((random[0] / 4294967296) * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 6).sort((a, b) => a - b);
+    }
+
+    function colorFor(number) {
+      if (number <= 10) return 'gold';
+      if (number <= 20) return 'blue';
+      if (number <= 30) return 'red';
+      if (number <= 40) return 'gray';
+      return 'green';
+    }
+
+    function recommend() {
+      const numbers = makeNumbers();
+      drawCount += 1;
+      balls.replaceChildren(...numbers.map((number, index) => {
+        const ball = document.createElement('span');
+        ball.className = `ball ${colorFor(number)}`;
+        ball.textContent = String(number);
+        ball.setAttribute('aria-label', `${number}번`);
+        ball.style.animationDelay = `${index * 55}ms`;
+        return ball;
+      }));
+      note.textContent = `${drawCount}번째 추천 번호예요. 행운을 빌어요!`;
+    }
+
+    button.addEventListener('click', recommend);
+    recommend();
+  </script>
+</body>
+</html>
